@@ -43,6 +43,7 @@ Ver `.env.local.example`. Necessárias:
 | `AUDIT_CONCURRENCY` | Paralelismo das chamadas LLM (default `5`) |
 | `AUDIT_MAX_TOKENS` | Tecto de output das respostas auditadas (default `2048`). Sobe se respostas longas ainda cortarem; desce para poupar |
 | `RESEND_API_KEY` | Email |
+| `SKILL_GITHUB_TOKEN` | Token só de leitura do repositório da skill; obrigatório quando ele for privado |
 | `NEXT_PUBLIC_APP_URL` | URL do admin (https://admin.destaque.ai) |
 | `NEXT_PUBLIC_PROPOSAL_URL` | URL do deck público (https://destaque.ai) |
 | `ADMIN_EMAIL` | Único email autorizado (contacto@destaque.ai) |
