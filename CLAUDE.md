@@ -168,7 +168,7 @@ Engines que apareçam em `models.md` mas não estejam no `ENGINES` deste repo s�
 
 ### Loader contract
 
-`src/lib/skill/loader.ts` é o ponto único de fetch. Cache em memória 1h. Sempre que falhar (404, parse error, rede down, repo privado), o caller usa o fallback hardcoded — o audit **nunca** bloqueia por causa da skill estar inacessível.
+`src/lib/skill/loader.ts` é o ponto único de fetch. Cache em memória 1h. Com `SKILL_GITHUB_TOKEN` lê pela API do GitHub (funciona com a skill privada); sem ele, ou se o token falhar, tenta o endereço público. Sempre que falhar (404, rede down, repo privado sem token), regista-o no log (`[skill] … não se leu`) e o caller usa o fallback hardcoded — o audit **nunca** bloqueia por causa da skill estar inacessível.
 
 ## Convenções não-óbvias deste repo
 
