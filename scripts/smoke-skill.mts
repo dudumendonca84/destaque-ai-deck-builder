@@ -31,10 +31,16 @@ async function ler(o: { privado: boolean; token?: string; serve?: boolean; semAp
   const r = await loadSkillFile({ path: `caso-${n++}.md`, fallback: "cópia" });
   for (const p of pedidos) {
     const host = new URL(p.url).host;
+    assert.ok(p.init.signal, "cada pedido tem prazo");
+    assert.deepEqual((p.init as { next?: unknown }).next, { revalidate: 3600 });
+    assert.match(p.url, /\/skills\/geo-seo-aeo-master\/caso-\d+\.md(\?ref=main)?$/);
     assert.ok(!p.url.includes(TOKEN));
     if (new Headers(p.init.headers).has("authorization")) {
       assert.equal(host, "api.github.com");
       assert.equal(p.init.redirect, "manual");
+      assert.match(p.url, /\?ref=main$/);
+      // Sem isto a API devolve JSON em base64, e o deck lia-o como a skill.
+      assert.equal(new Headers(p.init.headers).get("accept"), "application/vnd.github.raw+json");
     } else assert.equal(host, "raw.githubusercontent.com");
   }
   assert.ok(!log.includes(TOKEN), "o token não vai para o log");
@@ -46,7 +52,9 @@ const copia = { body: "cópia", source: "fallback" };
 
 assert.deepEqual(await ler({ privado: false }), { ...lida, pedidos: 1 });
 assert.deepEqual(await ler({ privado: false, token: TOKEN, serve: true }), { ...lida, pedidos: 1 });
-assert.deepEqual(await ler({ privado: false, token: TOKEN }), { ...lida, pedidos: 2 });
+const calado = await ler({ privado: false, token: TOKEN });
+assert.partialDeepStrictEqual(calado, { body: "# a skill", source: "skill", pedidos: 2 });
+assert.match(calado.log, /lido do endereço público: com token 401/);
 assert.deepEqual(await ler({ privado: true, token: ` ${TOKEN}\n`, serve: true }), { ...lida, pedidos: 1 });
 
 const semToken = await ler({ privado: true });

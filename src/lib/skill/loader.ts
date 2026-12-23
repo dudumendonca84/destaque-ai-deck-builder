@@ -69,7 +69,11 @@ async function readSkillFile(path: string): Promise<Attempt> {
     tokenReason = `com token ${viaApi.reason}`;
   }
   const viaRaw = await attempt(`${RAW_BASE}/${path}`, {}, PUBLIC_TIMEOUT_MS);
-  return "body" in viaRaw ? viaRaw : { reason: `${tokenReason}, público ${viaRaw.reason}` };
+  if (!("body" in viaRaw)) return { reason: `${tokenReason}, público ${viaRaw.reason}` };
+  // A refused token is invisible while the repo is public, and breaks the day
+  // it goes private: say it now.
+  if (token) console.error(`[skill] ${path} lido do endereço público: ${tokenReason}.`);
+  return viaRaw;
 }
 
 /**
